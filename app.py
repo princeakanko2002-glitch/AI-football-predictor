@@ -6,23 +6,44 @@ import pickle
 import joblib
 import pandas as pd
 import os
+import sys
+
+def resource_path(relative_path):
+    if getattr(sys, "frozen", False):
+        base_path = os.path.join(os.path.dirname(sys.executable), "_internal")
+    else:
+        base_path = os.path.dirname(os.path.abspath(__file__))
+
+    return os.path.join(base_path, relative_path)
 
 
 # ============================================================
 # PATHS
 # ============================================================
 
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+BASE_DIR = resource_path("")
 
-MODEL_DIR = os.path.join(BASE_DIR, "model")
-DATABASE_PATH = os.path.join(BASE_DIR, "data", "database.sqlite")
+MODEL_DIR = resource_path("model")
 
-MODEL_PATH = os.path.join(MODEL_DIR, "football_model.pkl")
-SEASON_ENCODER_PATH = os.path.join(MODEL_DIR, "season_encoder.pkl")
-FEATURE_MEANS_PATH = os.path.join(MODEL_DIR, "feature_means.pkl")
-MODEL_FEATURES_PATH = os.path.join(MODEL_DIR, "model_features.pkl")
+DATABASE_PATH = resource_path(
+    os.path.join("data", "database.sqlite")
+)
 
+MODEL_PATH = resource_path(
+    os.path.join("model", "football_model.pkl")
+)
 
+SEASON_ENCODER_PATH = resource_path(
+    os.path.join("model", "season_encoder.pkl")
+)
+
+FEATURE_MEANS_PATH = resource_path(
+    os.path.join("model", "feature_means.pkl")
+)
+
+MODEL_FEATURES_PATH = resource_path(
+    os.path.join("model", "model_features.pkl")
+)
 # ============================================================
 # LOAD MODEL FILES
 # ============================================================
@@ -51,7 +72,7 @@ except Exception as e:
 # ============================================================
 
 try:
-    connection = sqlite3.connect(DATABASE_PATH)
+    connection = sqlite3.connect(resource_path("data/database.sqlite"))
 
     teams_df = pd.read_sql_query(
         """
@@ -87,8 +108,9 @@ except Exception as e:
 
 try:
     matches_df = pd.read_csv(
-        os.path.join(BASE_DIR, "data", "clean_matches.csv")
-    )
+         resource_path(os.path.join("data", "clean_matches.csv"))
+        )
+    
 
 except Exception as e:
     messagebox.showerror(
